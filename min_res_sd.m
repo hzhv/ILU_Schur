@@ -13,6 +13,7 @@ end
 iters = 0;
 r = b - a*x;
 resvec = [norm(r)];
+flag = 0;
 
 while norm(r)/norm(b) > tol
     kr = M2(r);     % kr = precond * r
@@ -24,12 +25,12 @@ while norm(r)/norm(b) > tol
     resvec = [resvec; norm(r)];
     iters = iters + 1;
     if iters >= maxit
-        fprintf("Not converged to %g, reach the maxit %g\n", tol, maxit);
+        fprintf("Not converged to %f, reach the maxit %d\n", tol, maxit);
         fprintf("Last relres = %d\n\n", norm(r)/norm(b));
         flag = 1;
         break;
     end
 end
-flag = 0;
+
 relres = norm(r)/norm(b);
 end

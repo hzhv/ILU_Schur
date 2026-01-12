@@ -2,7 +2,6 @@ function test_L2
 % Outer Solver Options: bicgstab, min_res
 % inner Solver: GMRES
 
-m = 1; % # of RHSs
 tol_inner = 0.1; maxit_inner = 4;
 tol_outer = 1e-3; maxit_outer = 15;
 
@@ -10,10 +9,20 @@ A = load('./A_l2.mat').A_l2; % Not Hermitian
 
 n = size(A, 1);   
 bs = 64; dim=[4 4 4 8];
-
-randn('state',3);
-rhs = randn(size(A,1),10);
-
+%% RHS
+% m=10;
+% tic; randn('state', 3);
+% rhs = randn(size(A,1),m);
+% 
+% for i = 1:m
+%     rhs(:, i) = tfqmr(A, rhs(:,i), 1e-3, 100);
+% end
+% 
+% for i = 1:m
+%     rhs(:, i) = tfqmr(A, rhs(:,i), 1e-3, 100);
+% end
+% save("randRHSL2.mat", "rhs");toc
+%%
 Triplets = load("singularTripL2_DD_Approx.mat").SCell;
 Us = Triplets{1}; Ss = Triplets{2}; Vs = Triplets{3};
 
@@ -178,11 +187,11 @@ lb{index} = "minRes(S, defl(ubf(S, [1 1 2 4])))";
 lineSdefl = index;
 index = index + 1;
 
-% ============= A ==================================================
+%% ============= A ==================================================
 r{index} = test_mgd_singular(...
     A, rhs, Us, Vs, ...
     tol_inner, maxit_inner, tol_outer, maxit_outer, ...
-    0, M_smo_ilu0, 'min');
+    0, [], 'min');
 lb{index} = "MinRes(A)";
 index = index + 1;
 
@@ -214,14 +223,14 @@ r{index} = test_mgd_singular(...
 lb{index} = "minRes(A, ubf(A, [1 1 2 4]))";
 lineA = index;
 index = index + 1;
-% -----------------------------------------------------------------
+%% -----------------------------------------------------------------
 r{index} = test_mgd_singular(...   
     A, rhs, Us, Vs, ...
     tol_inner, maxit_inner, tol_outer, maxit_outer, ...
-    1, @(x) U\(L\x), 'min');
+    1, [], 'min');
 lb{index} = "MinRes(A, defl)";
 index = index + 1;
-
+%%
 r{index} = test_mgd_singular(...
     A, rhs, Us, Vs, ...
     tol_inner, maxit_inner, tol_outer, maxit_outer, ...
@@ -308,20 +317,19 @@ index = index + 1;
 
 save('results.mat', 'r');
 %% PLOT
-f = figure;
-clf
+f = figure; clf
 plotAutoStyle(r(1:lineS),           2.5, '-.');
-plotAutoStyle(r(lineS+1:lineSdefl), 2.5, '-.', 'o');
+plotAutoStyle(r(lineS+1:lineSdefl), 2.5, '-.', 'd');
 plotAutoStyle(r(lineSdefl+1:lineA), 2.5, '-');
-plotAutoStyle(r(lineA+1:lineAdefl), 2.5, '-',  'x');
+plotAutoStyle(r(lineA+1:lineAdefl), 2.5, '-',  'v');
 
 yline(tol_outer ,'r-.','DisplayName', sprintf('Tol')); 
 
 grid on;
-legend(lb);
+legend(lbt);
 ylabel("relative residual norm");
 xlabel("iterations");
-savefig(f, 'l2_iters.fig');
+% savefig(f, 'l1_16384s.fig');
 end
 
 function plotAutoStyle(Y, lineWidth, linestyle, marker)

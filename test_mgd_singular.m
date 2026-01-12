@@ -4,17 +4,18 @@ function geo_mean = test_mgd_singular(...
     tol_outer, maxit_outer, ...
     precond, M_smo, solver)
 
-    % m = size(B, 2);
-    m = 10; % for no "real" RHS tests
+    m = size(B, 2);
+    % m = 10; % for no "real" RHS tests
     Xmax_each = zeros(m,1);         % gather total inner iteratons per rhs
     interp_ln_resvecs = cell(m,1);  % interp on 1:Xmax, gather'em all
 
     for j = 1:m
-        if j==1
-            rhs = B(:, j);
-        else % for no "real" RHS tests, run m times
-            rhs = sol_x;
-        end
+        % if j==1
+        %     rhs = B(:, j);
+        % else % for no "real" RHS tests, run m times
+        %     rhs = sol_x;
+        % end
+        rhs = B(:, j);
         [sol_x, ~, inner_iter_vec, resvec_outer, ~] = MG_deflation_Singular( ...
             A, rhs, u, v, ...
             tol_inner, maxit_inner, ...
@@ -23,7 +24,7 @@ function geo_mean = test_mgd_singular(...
 
         resvec_outer = resvec_outer/norm(rhs);
 
-        if precond == 0 || precond == 2 || precond == 4
+        if precond == 0 || precond == 2 || precond == 4  % no defl
             X = (1:numel(resvec_outer)); 
         else
             X = [1; cumsum(inner_iter_vec(:))];

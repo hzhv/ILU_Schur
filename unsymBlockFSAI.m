@@ -59,11 +59,11 @@ function [precond, FL, FU, D] = unsymBlockFSAI(A, n_blocks)
     % FU * bicgstab(D, z, tol, maxit)
     % JL * JU ~= D
     % precond = FU * (inv(JL * JU) *(FL * r))
-    precond =build(D, FL, FU);
+    precond = build(D, FL, FU);
 end
 
 function precond = build(block, FL, FU)
-    precond = @(x) FU * bicgstab(block, FL*x, 0.1, 10);
+    precond = @(x) FU * bicgstab(block, FL*x, 0.1, 10); % D^{-1} FL * x
 end
 
 % function x = build(r, FL, FU, D_inv_block, limits, n_blocks)

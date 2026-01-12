@@ -1,10 +1,10 @@
 function p = partitioning(dims, bs, doms)
-% partition the Lattice based on the dims and domains 
+% partition the *Lattice* based on the dims and specified # of domains 
 % 
 % Return the domain index for each row
 %   dims: Lattice Dimension               e.g. [4 4 4 8]
 %   bs  : block size on the diagonal,     e.g. 64
-%   doms: # of blocks in each dimenstion, e.g. [1 1 2 4], 2 blocks on 3rd
+%   doms: # of domains in each dimenstion, e.g. [1 1 2 4], 2 blocks on 3rd
 %         Dimension, 4 blocks on 4th dimension
 
     D = dims./doms; 
