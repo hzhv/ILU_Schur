@@ -1,9 +1,11 @@
 /*.mat
 /*.bin
 /*.asv
+/*.fig
 /test_mat_generation.m
 /test_different_gpu.m
 /sketch.m
 /sketchh.m
 new_matrices/
 primme/
+forChroma/

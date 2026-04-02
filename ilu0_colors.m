@@ -13,7 +13,7 @@ function [l,u] = ilu0_colors(a, p, bs)
 
 	[ii,jj,~] = find(a);
 	o = zeros(numel(ii),1);
-	f = @(x) floor((x-1)/bs);
+	f = @(x) floor((x-1)/bs); % maps a scalar index to its block row/column
 	iiu = f(ii) <= f(jj);
 	u = sparse(ii(iiu),jj(iiu), o(iiu), n,n);
 	iil = f(ii) > f(jj);
@@ -32,6 +32,7 @@ function [l,u] = ilu0_colors(a, p, bs)
 		jj1 = jj(ij1);
 		b1 = unique(floor((ii1-1)/bs) + floor((jj1-1)/bs)*(n/bs));
 		for i=b1(:)'
+            % reconstructs the global scalar indices:
 			i0 = mod(i,n/bs)*bs+(1:bs);
 			j0 = floor(i/(n/bs))*bs+(1:bs);
 			a(i0,j0) = a(i0,j0) - l(i0, p == c) * u(p == c, j0);

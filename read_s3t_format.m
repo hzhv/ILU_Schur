@@ -186,7 +186,7 @@ function nat_coor = tonat_size(s, dim)
 	s = s(:)';
 	dim = dim(:)';
 	assert(numel(s) == 2+4+4+1)
-	assert(dim(1) == 1 || s(3:11) == ones(1,9) || s(3:11) == dim(3:11))
+	assert(dim(1) == 1 || all(s(3:11) == ones(1,9)) || all(s(3:11) == dim(3:11)))
 	nat_coor = zeros(1,6);
 	nat_coor(1:2) = s(1:2);
 	deblock = s(7:10).*dim(3:6);

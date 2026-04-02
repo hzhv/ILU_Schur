@@ -73,7 +73,7 @@ M_dd = @(v) dd_inv(dd, v, 0.1, 5);
 disp("Done"); toc
 % ====================== UB-FSAI ===============================
 % disp("Preparing FSAI...");
-% [ubf_A, FL, FU, D]    = unsymBlockFSAI(A, size(A,1)/bs);
+% [ubf_A, FL, FU, D]    = unsymBlockFSAI(A, 8192);
 % [ubf_S, FLs, FUs, Ds] = unsymBlockFSAI(s, size(s,1)/bs);
 % disp("Done.");
 
@@ -204,12 +204,12 @@ lb{index} = "minRes(A, DD(S, [1 1 2 4]))";
 lineA = index;
 index = index + 1;
 
-% r{index} = test_mgd_singular(...
-%     A, rhs, Us, Vs, ...
-%     tol_inner, maxit_inner, tol_outer, maxit_outer, ...
-%     4, ubf_A, 'minres');
-% lb{index} = "minres(A, ubf(A))";
-% index = index + 1;
+r{index} = test_mgd_singular(...
+    A, rhs, Us, Vs, ...
+    tol_inner, maxit_inner, tol_outer, maxit_outer, ...
+    4, ubf_A, 'minres');
+lb{index} = "minres(A, ubf(A))";
+index = index + 1;
 
 % r{index} = test_mgd_singular(...
 %     A_dd, rhs_dd, Us, Vs, ...
@@ -274,6 +274,20 @@ legend(lb);
 ylabel("relative residual norm");
 xlabel("iterations");
 savefig(f, 'l1_iters.fig');
+
+%%
+inner_iter_vec = [0];
+if inner_iter_vec(1) == 0,
+            X = [1];                                          % ideal
+elseif precond == 0 || precond == 2 || precond == 4  % no defl
+    X = (1:numel(resvec_outer)); 
+else
+    X = [1; cumsum(inner_iter_vec(:))];
+end
+disp("see this:")
+disp(inner_iter_vec);
+fprintf("RHS# %d, iterations = %d\n", j, numel(X));
+%%
 end
 
 function plotAutoStyle(Y, lineWidth, linestyle, marker)

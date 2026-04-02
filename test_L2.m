@@ -13,11 +13,11 @@ bs = 64; dim=[4 4 4 8];
 % m=10;
 % tic; randn('state', 3);
 % rhs = randn(size(A,1),m);
-% 
+% % 
 % for i = 1:m
 %     rhs(:, i) = tfqmr(A, rhs(:,i), 1e-3, 100);
 % end
-% 
+% % 
 % for i = 1:m
 %     rhs(:, i) = tfqmr(A, rhs(:,i), 1e-3, 100);
 % end
@@ -317,36 +317,75 @@ index = index + 1;
 
 save('results.mat', 'r');
 %% PLOT
-f = figure; clf
-plotAutoStyle(r(1:lineS),           2.5, '-.');
-plotAutoStyle(r(lineS+1:lineSdefl), 2.5, '-.', 'd');
-plotAutoStyle(r(lineSdefl+1:lineA), 2.5, '-');
-plotAutoStyle(r(lineA+1:lineAdefl), 2.5, '-',  'v');
-
-yline(tol_outer ,'r-.','DisplayName', sprintf('Tol')); 
-
-grid on;
-legend(lbt);
+f = figure; clf;
+plotAutoStyle(r(1:lineS),           2.5, '--', 'none', sync_factor);
+plotAutoStyle(r(lineS+1:lineSdefl), 2.5, '--', 'v',    sync_factor);
+plotAutoStyle(r(lineSdefl+1:lineA), 2.5, '-',  'none', sync_factor);
+plotAutoStyle(r(lineA+1:lineAdefl), 2.5, '-',  'h',    sync_factor);
+yline(tol_outer ,'r-.','DisplayName', sprintf('Tol'));  hold off;
 ylabel("relative residual norm");
-xlabel("iterations");
+xlabel("Syncs, MinRes=1, Schur=2, ilu0=6, DD=0, ubf=2")
+
+f = figure; clf; 
+plotAutoStyle(r(1:lineS),           2.5, '--', 'none');
+plotAutoStyle(r(lineS+1:lineSdefl), 2.5, '--', 'v');
+plotAutoStyle(r(lineSdefl+1:lineA), 2.5, '-',  'none');
+plotAutoStyle(r(lineA+1:lineAdefl), 2.5, '-',  'h');
+yline(tol_outer ,'r-.','DisplayName', sprintf('Tol')); hold off;
+ylabel("relative residual norm");
+xlabel("iterations")
+
+% legend(lb);
+ylabel("relative residual norm");
+% xlabel("iterations");
 % savefig(f, 'l1_16384s.fig');
+
+
+% lb_defl = {
+% "MinRes(S, defl_64)	MinRes(S, defl_64(ilu0(S)))	minRes(S, defl_64(DD(S, [1 1 2 4])))	MinRes(A, defl_64)	MinRes(A, defl_64(ilu0(A)))	MinRes(A, defl_64(DD(A, [1 1 2 4])))	MinRes(S, defl_1024)	MinRes(S, defl_1024(ilu0(S)))	MinRes(S, defl_1024(DD(S)))	MinRes(A, defl_1024)	MinRes(A, defl_1024(ilu0(A)))	MinRes(A, defl_1024(DD(A)))	MinRes(S, defl_16384)	MinRes(S, defl_16384(ilu0(S)))	MinRes(S, defl_16384(DD(S)))	MinRes(A, defl_16384)	MinRes(A, defl_16384(ilu0(A)))	MinRes(A, defl_16384(DD(A)))};
+%% Plot L1 Defl Comparison
+f=figure;clf;
+plotAutoStyle(r_defl(1:4),   2.5, "--", "o", sync_factor);  % 64
+plotAutoStyle(r_defl(5:8),   2.5, "-",  "o", sync_factor);
+plotAutoStyle(r_defl(9:12),  2.5, "--", "v", sync_factor);  % 1024
+plotAutoStyle(r_defl(13:16), 2.5, "-",  "v", sync_factor);   
+plotAutoStyle(r_defl(17:20), 2.5, "--", "diamond", sync_factor);  % 16384
+plotAutoStyle(r_defl(21:24), 2.5, "-",  "diamond", sync_factor);
+yline(tol_outer ,'r-.','DisplayName', sprintf('Tol'));
+ylabel("relative residual norm");
+xlabel("Syncs, MinRes=1, Schur=2, ilu0=6, DD=0, ubf=2")
+
+
+f=figure;clf;
+plotAutoStyle(r_defl(1:4),   2.5, "--", "o");  % 64
+plotAutoStyle(r_defl(5:8),   2.5, "-",  "o");
+plotAutoStyle(r_defl(9:12),  2.5, "--", "v");  % 1024
+plotAutoStyle(r_defl(13:16), 2.5, "-",  "v");   
+plotAutoStyle(r_defl(17:20), 2.5, "--", "diamond");  % 16384
+plotAutoStyle(r_defl(21:24), 2.5, "-",  "diamond");
+yline(tol_outer ,'r-.','DisplayName', sprintf('Tol'));
+ylabel("relative residual norm");
+xlabel("iterations")
+%% Plot L2 Defl Comparison
+f=figure;clf;
+plotAutoStyle(r_defl(1:4),   2.5, "--", "o", sync_factor);  % 64
+plotAutoStyle(r_defl(5:8),   2.5, "-",  "o", sync_factor);
+plotAutoStyle(r_defl(9:12),  2.5, "--", "v", sync_factor);  % 1024
+plotAutoStyle(r_defl(13:16), 2.5, "-",  "v", sync_factor);   
+yline(tol_outer ,'r-.','DisplayName', sprintf('Tol'));
+ylabel("relative residual norm");
+xlabel("Syncs, MinRes=1, Schur=2, ilu0=6, DD=0, ubf=2")
+
+f=figure;clf;
+plotAutoStyle(r_defl(1:4),   2.5, "--", "o");  % 64
+plotAutoStyle(r_defl(5:8),   2.5, "-",  "o");
+plotAutoStyle(r_defl(9:12),  2.5, "--", "v");  % 1024
+plotAutoStyle(r_defl(13:16), 2.5, "-",  "v");
+yline(tol_outer ,'r-.','DisplayName', sprintf('Tol'));
+ylabel("relative residual norm");
+xlabel("iterations")
 end
 
-function plotAutoStyle(Y, lineWidth, linestyle, marker)
-    if nargin < 4, marker = "none"; end
-    colors = {'m', 'r', 'g', 'b', 'c'};
-    % markers = {'<','d','v','>','^','p','h'};
-    for i = 1:numel(Y)
-        c = colors{mod(i-1, numel(colors))+1};
-        semilogy(Y{i}, ...
-             'Color', c, ...
-             'Marker', marker, ...
-             'LineStyle', linestyle, ...
-             'LineWidth', lineWidth, ...
-             'MarkerSize', 5);
-        hold on;
-    end
-end
 
 function [v, d] = getEigs(A, k, tol, maxit) 
     n = size(A, 1);
